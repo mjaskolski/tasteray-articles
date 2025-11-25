@@ -2,8 +2,8 @@
  * TasteRay Articles Proxy Worker
  * 
  * Rewrites /articles* requests to https://landing-farm.wondelai.workers.dev/tasteray.com*
- * Rewrites /_astro/*, /css/*, /favicon.svg requests to https://landing-farm.wondelai.workers.dev/*
- * and replaces origin URLs with https://tasteray.com/articles in the response.
+ * Static assets are rewritten in HTML to use /articles/_astro/*, /articles/css/*, etc.
+ * so they route through this worker.
  */
 
 const ORIGIN_HOST = 'https://landing-farm.wondelai.workers.dev';
@@ -16,19 +16,21 @@ export default {
     
     let originUrl: string;
     
-    // Handle /_astro/* paths (static assets)
-    if (url.pathname.startsWith('/_astro/')) {
-      originUrl = `${ORIGIN_HOST}${url.pathname}${url.search}`;
+    // Handle /articles/_astro/* paths (static assets proxied via /articles prefix)
+    if (url.pathname.startsWith('/articles/_astro/')) {
+      const assetPath = url.pathname.slice('/articles'.length); // Remove /articles prefix
+      originUrl = `${ORIGIN_HOST}${assetPath}${url.search}`;
     }
-    // Handle /css/* paths (site-specific stylesheets)
-    else if (url.pathname.startsWith('/css/')) {
-      originUrl = `${ORIGIN_HOST}${url.pathname}${url.search}`;
+    // Handle /articles/css/* paths (site-specific stylesheets proxied via /articles prefix)
+    else if (url.pathname.startsWith('/articles/css/')) {
+      const assetPath = url.pathname.slice('/articles'.length); // Remove /articles prefix
+      originUrl = `${ORIGIN_HOST}${assetPath}${url.search}`;
     }
-    // Handle /favicon.svg
-    else if (url.pathname === '/favicon.svg') {
-      originUrl = `${ORIGIN_HOST}${url.pathname}${url.search}`;
+    // Handle /articles/favicon.svg
+    else if (url.pathname === '/articles/favicon.svg') {
+      originUrl = `${ORIGIN_HOST}/favicon.svg${url.search}`;
     }
-    // Handle /articles* paths
+    // Handle /articles* paths (main content pages)
     else if (url.pathname.startsWith('/articles')) {
       // /articles -> https://landing-farm.wondelai.workers.dev/tasteray.com
       // /articles/foo -> https://landing-farm.wondelai.workers.dev/tasteray.com/foo
@@ -89,7 +91,7 @@ function rewriteUrls(content: string): string {
   // Handle both with and without trailing content
   content = content.replaceAll(
     'https://landing-farm.wondelai.workers.dev/tasteray.com',
-    'https://tasteray.com/articles'
+    'https://www.tasteray.com/articles'
   );
   
   // Also handle protocol-relative URLs
@@ -98,15 +100,58 @@ function rewriteUrls(content: string): string {
     '//www.tasteray.com/articles'
   );
 
-  // Rewrite /_astro/ URLs to be relative (served by this worker)
+  // Rewrite /_astro/ URLs to use /articles/_astro/ so they route through this worker
   content = content.replaceAll(
     'https://landing-farm.wondelai.workers.dev/_astro/',
-    '/_astro/'
+    '/articles/_astro/'
   );
   
   content = content.replaceAll(
     '//landing-farm.wondelai.workers.dev/_astro/',
-    '/_astro/'
+    '/articles/_astro/'
+  );
+
+  // Also handle relative /_astro/ references
+  content = content.replaceAll(
+    '"/_astro/',
+    '"/articles/_astro/'
+  );
+  
+  content = content.replaceAll(
+    "'/_astro/",
+    "'/articles/_astro/"
+  );
+
+  // Rewrite /css/ URLs to use /articles/css/
+  content = content.replaceAll(
+    'https://landing-farm.wondelai.workers.dev/css/',
+    '/articles/css/'
+  );
+  
+  content = content.replaceAll(
+    '//landing-farm.wondelai.workers.dev/css/',
+    '/articles/css/'
+  );
+
+  content = content.replaceAll(
+    '"/css/',
+    '"/articles/css/'
+  );
+  
+  content = content.replaceAll(
+    "'/css/",
+    "'/articles/css/"
+  );
+
+  // Rewrite /favicon.svg to /articles/favicon.svg
+  content = content.replaceAll(
+    '"/favicon.svg"',
+    '"/articles/favicon.svg"'
+  );
+  
+  content = content.replaceAll(
+    "'/favicon.svg'",
+    "'/articles/favicon.svg'"
   );
 
   return content;
