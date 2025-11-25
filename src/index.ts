@@ -28,7 +28,7 @@ export default {
       originUrl = `${ORIGIN_BASE}${pathAfterArticle}${url.search}`;
     }
     else {
-      return new Response('Not Found', { status: 404 });
+      return new Response(request.url, { status: 200, headers: { 'content-type': 'text/plain' } });
     }
 
     // Fetch from the origin
