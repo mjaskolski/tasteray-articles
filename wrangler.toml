@@ -1,4 +1,5 @@
 name = "tasteray-articles"
+account_id = "10a644aff87185c71e6d1a8dc32f8a8d"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]

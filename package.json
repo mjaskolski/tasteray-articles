@@ -4,7 +4,7 @@
   "description": "Cloudflare Worker to proxy and rewrite article URLs for TasteRay",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "lsof -ti:8788 | xargs kill -9 2>/dev/null || true; wrangler dev",
     "deploy": "wrangler deploy",
     "test": "vitest"
   },
