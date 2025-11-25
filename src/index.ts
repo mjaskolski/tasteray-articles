@@ -2,7 +2,7 @@
  * TasteRay Articles Proxy Worker
  * 
  * Rewrites /articles* requests to https://landing-farm.wondelai.workers.dev/tasteray.com*
- * Rewrites /_astro/* requests to https://landing-farm.wondelai.workers.dev/_astro/*
+ * Rewrites /_astro/*, /css/*, /favicon.svg requests to https://landing-farm.wondelai.workers.dev/*
  * and replaces origin URLs with https://tasteray.com/articles in the response.
  */
 
@@ -18,6 +18,14 @@ export default {
     
     // Handle /_astro/* paths (static assets)
     if (url.pathname.startsWith('/_astro/')) {
+      originUrl = `${ORIGIN_HOST}${url.pathname}${url.search}`;
+    }
+    // Handle /css/* paths (site-specific stylesheets)
+    else if (url.pathname.startsWith('/css/')) {
+      originUrl = `${ORIGIN_HOST}${url.pathname}${url.search}`;
+    }
+    // Handle /favicon.svg
+    else if (url.pathname === '/favicon.svg') {
       originUrl = `${ORIGIN_HOST}${url.pathname}${url.search}`;
     }
     // Handle /articles* paths
