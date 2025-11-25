@@ -8,7 +8,7 @@
 
 const ORIGIN_HOST = 'https://landing-farm.wondelai.workers.dev';
 const ORIGIN_BASE = `${ORIGIN_HOST}/tasteray.com`;
-const TARGET_BASE = 'https://tasteray.com/articles';
+const TARGET_BASE = 'https://www.tasteray.com/articles';
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -87,7 +87,7 @@ function rewriteUrls(content: string): string {
   // Also handle protocol-relative URLs
   content = content.replaceAll(
     '//landing-farm.wondelai.workers.dev/tasteray.com',
-    '//tasteray.com/articles'
+    '//www.tasteray.com/articles'
   );
 
   // Rewrite /_astro/ URLs to be relative (served by this worker)
