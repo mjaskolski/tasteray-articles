@@ -71,9 +71,14 @@ export default {
 
     // For text content, rewrite URLs
     let body = await response.text();
-    
+
     // Replace all occurrences of the origin URL with the target URL
     body = rewriteUrls(body);
+
+    // Inject Apple iTunes app meta tag into HTML head
+    if (contentType.includes('text/html')) {
+      body = injectHeadTags(body);
+    }
 
     return new Response(body, {
       status: response.status,
@@ -82,6 +87,16 @@ export default {
     });
   },
 } satisfies ExportedHandler<Env>;
+
+/**
+ * Inject additional tags into the HTML head
+ */
+function injectHeadTags(content: string): string {
+  const metaTag = '<meta name="apple-itunes-app" content="app-id=6740782640">';
+
+  // Insert after opening <head> tag
+  return content.replace(/<head([^>]*)>/i, `<head$1>\n    ${metaTag}`);
+}
 
 /**
  * Rewrite URLs in the response body

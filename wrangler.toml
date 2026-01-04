@@ -4,10 +4,10 @@ main = "src/index.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Uncomment and configure for production deployment
-# routes = [
-#   { pattern = "tasteray.com/articles*", zone_name = "tasteray.com" }
-# ]
+# Production routes - Worker handles /articles*, Webflow handles everything else
+[[routes]]
+pattern = "www.tasteray.com/articles*"
+zone_name = "tasteray.com"
 
 # Development settings
 [dev]
