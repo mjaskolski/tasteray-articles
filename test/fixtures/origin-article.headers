@@ -1,0 +1,17 @@
+HTTP/2 200 
+date: Mon, 02 Nov 2026 14:35:03 GMT
+content-type: text/html
+cache-control: public, max-age=420, s-maxage=4200, stale-while-revalidate=86400
+link: <https://obrazki.ai>; rel=preconnect; crossorigin, </css/sites/tasteray.com.css>; rel=preload; as=style, <https://www.tasteray.com/articles/movies-similar-to-apocalypto.md>; rel="alternate"; type="text/markdown"; title="Markdown"
+strict-transport-security: max-age=15768000; includeSubDomains
+content-security-policy: frame-ancestors 'self'
+referrer-policy: no-referrer-when-downgrade
+server-timing: article;dur=3, parallel;dur=46, total;dur=49
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=%2Fotk%2Bqzu5fb5AA0lt2dF3EckXY%2Fbw9d%2FM%2BdrR%2B%2F%2BQg3fc5FTjOfjgMl06ZZY04qd41PyBpuODQ%2BkMD3EsEpj3Oxu0AfSj4ebyxSHebzlpdnv%2BqmgYJwkpD5SWnn2Yb8SakxbbSOMs52wPrNEk%2FM8RD0LxR0%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a543dd116ebbb659-WAW
+alt-svc: h3=":443"; ma=86400
+

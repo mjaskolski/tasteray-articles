@@ -1,49 +1,23 @@
 # TasteRay Articles Proxy Worker
 
-A Cloudflare Worker that proxies `/articles*` requests to the landing farm and rewrites URLs in responses.
+Cloudflare routes `www.tasteray.com/articles*` here. The Worker fetches
+`https://landing-farm.wondelai.workers.dev/tasteray.com/*` (pages) or `/_astro`, `/css`, `/fonts` (assets)
+and rewrites the response so it appears under `https://www.tasteray.com/articles`.
 
-## How it works
+| Module | Owns |
+|---|---|
+| `src/routes.ts` | path mapping, trailing-slash redirects (index keeps `/articles/`, every other page is slash-free), tracking-param stripping |
+| `src/headers.ts` | origin request allowlist (no Cookie), response headers, Cache-Control and edge-cache policy |
+| `src/urls.ts`, `src/rewrite.ts` | URL rewriting: HTMLRewriter for HTML, streaming text rewrite for CSS/XML/JSON/JS/markdown |
 
-1. Intercepts requests to `/articles*` paths
-2. Proxies them to `https://landing-farm.wondelai.workers.dev/tasteray.com*`
-3. Rewrites all occurrences of the origin URL in the response to `https://tasteray.com/articles`
-
-### URL Mapping Examples
-
-| Incoming Request | Proxied To |
-|------------------|------------|
-| `/articles` | `https://landing-farm.wondelai.workers.dev/tasteray.com` |
-| `/articles/` | `https://landing-farm.wondelai.workers.dev/tasteray.com/` |
-| `/articles/some-page` | `https://landing-farm.wondelai.workers.dev/tasteray.com/some-page` |
+Origin redirects stay redirects (`redirect: 'manual'`, `Location` mapped into the public space); origin 404/410 stay 404/410.
 
 ## Development
 
 ```bash
-# Install dependencies
-npm install
-
-# Start local dev server
-npm run dev
+bun install
+bun run test         # vitest on workerd (@cloudflare/vitest-plugin)
+bun run typecheck
+bunx wrangler dev --port 8791
+bunx wrangler deploy --dry-run
 ```
-
-The worker will be available at `http://localhost:8787`.
-
-## Deployment
-
-```bash
-# Deploy to Cloudflare
-npm run deploy
-```
-
-## Configuration
-
-To route traffic from your domain, uncomment and configure the `routes` section in `wrangler.toml`:
-
-```toml
-routes = [
-  { pattern = "tasteray.com/articles*", zone_name = "tasteray.com" }
-]
-```
-
-This will route all `tasteray.com/article*` requests through this worker.
-
