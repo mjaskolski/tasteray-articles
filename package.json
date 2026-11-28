@@ -3,15 +3,22 @@
   "version": "1.0.0",
   "description": "Cloudflare Worker to proxy and rewrite article URLs for TasteRay",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "lsof -ti:8788 | xargs kill -9 2>/dev/null || true; wrangler dev",
     "deploy": "wrangler deploy",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "bun --bun oxlint",
+    "lint:fix": "bun --bun oxlint --fix",
+    "verify": "bun run --parallel lint typecheck test"
   },
   "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
     "@cloudflare/vitest-plugin": "^1.4.12",
     "@cloudflare/workers-types": "^4.20251125.0",
+    "oxlint": "^1.95.0",
+    "tsrs": "^7.1.0-beta.tsrs5",
     "typescript": "^5.9.3",
     "vitest": "^5.0.4",
     "wrangler": "^4.156.1"

@@ -23,7 +23,9 @@ export default {
     }
 
     const target = route(new URL(request.url));
-    if (target.kind === 'not-found') return NOT_FOUND();
+    if (target.kind === 'not-found') {
+      return NOT_FOUND();
+    }
     if (target.kind === 'redirect') {
       return new Response(null, { status: 301, headers: { location: target.location, 'cache-control': 'public, max-age=3600' } });
     }
@@ -49,7 +51,9 @@ export default {
         const resolved = new URL(location, target.originUrl);
         let mapped = mapPublicUrl(resolved.href);
         // Any other path on the origin host is a page path of the tenant.
-        if (mapped.startsWith(ORIGIN_HOST)) mapped = `${PUBLIC_BASE}${resolved.pathname}${resolved.search}${resolved.hash}`;
+        if (mapped.startsWith(ORIGIN_HOST)) {
+          mapped = `${PUBLIC_BASE}${resolved.pathname}${resolved.search}${resolved.hash}`;
+        }
         headers.set('location', mapped);
       }
       return new Response(null, { status: origin.status, headers });

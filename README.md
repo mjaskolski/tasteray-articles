@@ -18,6 +18,8 @@ Origin redirects stay redirects (`redirect: 'manual'`, `Location` mapped into th
 bun install
 bun run test         # vitest on workerd (@cloudflare/vitest-plugin)
 bun run typecheck
+bun run lint         # oxlint with @cloudflare/oxlint-config (type-aware via tsrs); `bun run lint:fix` applies safe fixes
+bun run verify       # lint, typecheck and test in parallel, as CI does
 bunx wrangler dev --port 8791
 bunx wrangler deploy --dry-run
 ```

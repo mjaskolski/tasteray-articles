@@ -102,7 +102,7 @@ describe('request headers', () => {
       'x-forwarded-for': '203.0.113.9',
       'if-none-match': 'W/"a3bc0"',
     });
-    expect([...calls[0].headers.entries()].sort()).toEqual([
+    expect([...calls[0].headers.entries()].sort(([a], [b]) => a.localeCompare(b))).toEqual([
       ['accept', '*/*'],
       ['if-none-match', 'W/"a3bc0"'],
       ['user-agent', 'Googlebot/2.1'],
@@ -166,7 +166,7 @@ describe('HTML rewriting (real origin fragments)', () => {
       '<script src="https://landing-farm.wondelai.workers.dev/_astro/p.js"></script>' +
       '<img srcset="/_astro/a.avif 480w, /_astro/b.avif 960w" src="/tasteray.com/articles/i.png">' +
       '<form action="/tasteray.com/search"></form>' +
-      '<script type="application/ld+json">{"url":"https://landing-farm.wondelai.workers.dev/tasteray.com/a","@id":"https:\\/\\/landing-farm.wondelai.workers.dev\\/tasteray.com\\/a#article"}</script>' +
+      String.raw`<script type="application/ld+json">{"url":"https://landing-farm.wondelai.workers.dev/tasteray.com/a","@id":"https:\/\/landing-farm.wondelai.workers.dev\/tasteray.com\/a#article"}</script>` +
       '</head></html>';
     fakeOrigin(() => html(leaky));
     const body = await (await get('/articles/a')).text();
@@ -179,7 +179,7 @@ describe('HTML rewriting (real origin fragments)', () => {
         '<script src="/articles/_astro/p.js"></script>' +
         '<img srcset="/articles/_astro/a.avif 480w, /articles/_astro/b.avif 960w" src="/articles/i.png">' +
         '<form action="/articles/search"></form>' +
-        '<script type="application/ld+json">{"url":"https://www.tasteray.com/articles/a","@id":"https:\\/\\/www.tasteray.com\\/articles\\/a#article"}</script>' +
+        String.raw`<script type="application/ld+json">{"url":"https://www.tasteray.com/articles/a","@id":"https:\/\/www.tasteray.com\/articles\/a#article"}</script>` +
         '</head></html>',
     );
   });
@@ -303,7 +303,7 @@ describe('cookies and caching', () => {
     );
     const js = await get('/articles/_astro/page.DHf85uEI.js');
     expect(js.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
-    expect(calls[0].init.cf).toEqual({ cacheEverything: true, cacheTtlByStatus: { '200-299': 31536000, '300-599': -1 } });
+    expect(calls[0].init.cf).toEqual({ cacheEverything: true, cacheTtlByStatus: { '200-299': 31_536_000, '300-599': -1 } });
 
     const css = await get('/articles/css/sites/tasteray.com.css');
     expect(css.headers.get('cache-control')).toBe('public, max-age=3600, stale-while-revalidate=86400');

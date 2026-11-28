@@ -22,27 +22,47 @@ export type Route =
 const TRACKING_PARAM = /^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|msclkid|dclid|twclid|ttclid|yclid|mc_cid|mc_eid|_ga|_gl|igshid|ref_src)$/i;
 
 function cleanSearch(search: string): string {
-  if (!search) return '';
-  const params = new URLSearchParams(search);
-  for (const key of [...params.keys()]) if (TRACKING_PARAM.test(key)) params.delete(key);
+  if (!search) {
+    return '';
+  }
+  const params = new URLSearchParams();
+  for (const [key, value] of new URLSearchParams(search)) {
+    if (!TRACKING_PARAM.test(key)) {
+      params.append(key, value);
+    }
+  }
   const out = params.toString();
   return out ? `?${out}` : '';
 }
 
 export function route(url: URL): Route {
   const path = url.pathname;
-  if (path !== '/articles' && !path.startsWith('/articles/')) return { kind: 'not-found' };
+  if (path !== '/articles' && !path.startsWith('/articles/')) {
+    return { kind: 'not-found' };
+  }
   const rest = path.slice('/articles'.length); // '' or '/...'
 
   // Assets live at the origin root, not under the tenant.
-  if (rest.startsWith('/_astro/')) return asset(rest, url, 'hashed');
-  if (rest.startsWith('/css/')) return asset(rest, url, 'css');
-  if (rest.startsWith('/fonts/')) return asset(rest, url, 'font');
-  if (rest === '/favicon.svg') return asset(rest, url, 'static');
+  if (rest.startsWith('/_astro/')) {
+    return asset(rest, url, 'hashed');
+  }
+  if (rest.startsWith('/css/')) {
+    return asset(rest, url, 'css');
+  }
+  if (rest.startsWith('/fonts/')) {
+    return asset(rest, url, 'font');
+  }
+  if (rest === '/favicon.svg') {
+    return asset(rest, url, 'static');
+  }
 
   // The index is canonical WITH a trailing slash (origin canonical, sitemap and JSON-LD all say /articles/).
-  if (rest === '') return { kind: 'redirect', location: `${url.origin}/articles/${url.search}` };
-  if (rest === '/') return { kind: 'proxy', originUrl: `${ORIGIN_BASE}/${cleanSearch(url.search)}`, asset: null };
+  if (rest === '') {
+    return { kind: 'redirect', location: `${url.origin}/articles/${url.search}` };
+  }
+  if (rest === '/') {
+    return { kind: 'proxy', originUrl: `${ORIGIN_BASE}/${cleanSearch(url.search)}`, asset: null };
+  }
 
   // Everything else is canonical WITHOUT a trailing slash.
   if (rest.endsWith('/')) {

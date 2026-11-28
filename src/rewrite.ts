@@ -10,9 +10,13 @@ function mapAttribute(attribute: string, map: (value: string) => string) {
   return {
     element(element: Element) {
       const value = element.getAttribute(attribute);
-      if (value === null) return;
+      if (value === null) {
+        return;
+      }
       const mapped = map(value);
-      if (mapped !== value) element.setAttribute(attribute, mapped);
+      if (mapped !== value) {
+        element.setAttribute(attribute, mapped);
+      }
     },
   };
 }
@@ -60,7 +64,7 @@ const MAX_CARRY = 8192;
  * Rewrites a text stream chunk by chunk. Only text up to the last URL-ending character is rewritten and emitted;
  * the remainder waits for the next chunk, so a URL split across chunks is matched whole, never half-rewritten.
  */
-export function rewriteTextStream(body: ReadableStream<Uint8Array>, rewrite: (text: string) => string): ReadableStream<Uint8Array> {
+export function rewriteTextStream(body: ReadableStream, rewrite: (text: string) => string): ReadableStream<Uint8Array> {
   let carry = '';
   return body
     .pipeThrough(new TextDecoderStream())
@@ -69,8 +73,12 @@ export function rewriteTextStream(body: ReadableStream<Uint8Array>, rewrite: (te
         transform(chunk, controller) {
           const raw = carry + chunk;
           let cut = 0;
-          for (const m of raw.matchAll(URL_END)) cut = m.index + 1;
-          if (cut === 0 && raw.length > MAX_CARRY) cut = raw.length;
+          for (const m of raw.matchAll(URL_END)) {
+            cut = m.index + 1;
+          }
+          if (cut === 0 && raw.length > MAX_CARRY) {
+            cut = raw.length;
+          }
           controller.enqueue(rewrite(raw.slice(0, cut)));
           carry = raw.slice(cut);
         },
@@ -86,14 +94,24 @@ export type BodyKind = 'html' | 'css' | 'text' | 'binary';
 
 export function bodyKind(contentType: string): BodyKind {
   const type = contentType.toLowerCase();
-  if (type.includes('text/html')) return 'html';
-  if (type.includes('text/css')) return 'css';
-  if (/(^|[\s;])(text\/|application\/(javascript|json|xml|rss\+xml|atom\+xml|ld\+json)|image\/svg)/.test(type) || type.includes('+json') || type.includes('+xml')) return 'text';
+  if (type.includes('text/html')) {
+    return 'html';
+  }
+  if (type.includes('text/css')) {
+    return 'css';
+  }
+  if (/(^|[\s;])(text\/|application\/(javascript|json|xml|rss\+xml|atom\+xml|ld\+json)|image\/svg)/.test(type) || type.includes('+json') || type.includes('+xml')) {
+    return 'text';
+  }
   return 'binary';
 }
 
 export function rewriteBody(response: Response, kind: BodyKind): Response {
-  if (!response.body || kind === 'binary') return response;
-  if (kind === 'html') return rewriteHtml(response);
+  if (!response.body || kind === 'binary') {
+    return response;
+  }
+  if (kind === 'html') {
+    return rewriteHtml(response);
+  }
   return new Response(rewriteTextStream(response.body, kind === 'css' ? rewriteCss : rewriteOriginText), response);
 }

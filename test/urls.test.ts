@@ -48,8 +48,8 @@ describe('mapSrcset', () => {
 
 describe('rewriteOriginText', () => {
   it('rewrites plain and JSON-escaped origin URLs and is idempotent', () => {
-    const input = '{"a":"https://landing-farm.wondelai.workers.dev/tasteray.com/articles/x","b":"https:\\/\\/landing-farm.wondelai.workers.dev\\/tasteray.com\\/y","c":"https://landing-farm.wondelai.workers.dev/_astro/z.js"}';
-    const expected = '{"a":"https://www.tasteray.com/articles/x","b":"https:\\/\\/www.tasteray.com\\/articles\\/y","c":"https://www.tasteray.com/articles/_astro/z.js"}';
+    const input = String.raw`{"a":"https://landing-farm.wondelai.workers.dev/tasteray.com/articles/x","b":"https:\/\/landing-farm.wondelai.workers.dev\/tasteray.com\/y","c":"https://landing-farm.wondelai.workers.dev/_astro/z.js"}`;
+    const expected = String.raw`{"a":"https://www.tasteray.com/articles/x","b":"https:\/\/www.tasteray.com\/articles\/y","c":"https://www.tasteray.com/articles/_astro/z.js"}`;
     expect(rewriteOriginText(input)).toBe(expected);
     expect(rewriteOriginText(expected)).toBe(expected);
   });
