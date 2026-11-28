@@ -9,8 +9,8 @@
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "bun --bun oxlint",
-    "lint:fix": "bun --bun oxlint --fix",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "verify": "bun run --parallel lint typecheck test"
   },
   "devDependencies": {
